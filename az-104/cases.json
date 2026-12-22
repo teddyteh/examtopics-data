@@ -1,0 +1,57 @@
+[
+ {
+  "title": "Contoso manufacturing",
+  "questions": [
+   41,
+   42,
+   43,
+   50,
+   51,
+   601,
+   602
+  ],
+  "partial": false,
+  "source": "Scenario text recovered from the older AZ-100 version of this case study.",
+  "text": "## Overview\nContoso, Ltd. is a manufacturing company that has offices worldwide. Contoso works with partner organizations to bring products to market.\nContoso products are manufactured by using blueprint files that the company authors and maintains.\n\n## Existing Environment\nCurrently, Contoso uses multiple types of servers for business operations, including the following:\n• File servers\n• Domain controllers\n• Microsoft SQL Server servers\nYour network contains an Active Directory forest named contoso.com. All servers and client computers are joined to Active Directory.\nYou have a public-facing application named App1. App1 is comprised of the following three tiers:\n• A SQL database\n• A web front end\n• A processing middle tier\nEach tier is comprised of five virtual machines. Users access the web front end by using HTTPS only.\n\n## Planned Changes\nContoso plans to implement the following changes to the infrastructure:\n• Move all the tiers of App1 to Azure.\n• Move the existing product blueprint files to Azure Blob storage.\n• Create a hybrid directory to support an upcoming Microsoft Office 365 migration project.\n\n## Technical Requirements\nContoso must meet the following technical requirements:\n• Move all the virtual machines for App1 to Azure.\n• Minimize the number of open ports between the App1 tiers.\n• Ensure that all the virtual machines for App1 are protected by backups.\n• Copy the blueprint files to Azure over the Internet.\n• Ensure that the blueprint files are stored in the archive storage tier.\n• Ensure that partner access to the blueprint files is secured and temporary.\n• Prevent user passwords or hashes of passwords from being stored in Azure.\n• Use unmanaged standard storage for the hard disks of the virtual machines.\n• Ensure that when users join devices to Azure Active Directory (Azure AD), the users use a mobile phone to verify their identity.\n• Minimize administrative effort whenever possible.\n\n## User Requirements\nContoso identifies the following requirements for users:\n• Ensure that only users who are part of a group named Pilot can join devices to Azure AD.\n• Designate a new user named Admin1 as the service administrator of the Azure subscription.\n• Admin1 must receive email alerts regarding service outages.\n• Ensure that a new user named User3 can create network objects for the Azure subscription.",
+  "images": []
+ },
+ {
+  "title": "Contoso consulting",
+  "questions": [
+   47,
+   49,
+   55,
+   56
+  ],
+  "partial": false,
+  "source": "Scenario text recovered from the older AZ-100 version of this case study.",
+  "text": "## Overview\nContoso, Ltd. is a consulting company that has a main office in Montreal and two branch offices in Seattle and New York.\nThe Montreal office has 2,000 employees. The Seattle office has 1,000 employees. The New York office has 200 employees.\nAll the resources used by Contoso are hosted on-premises.\nContoso creates a new Azure subscription. The Azure Active Directory (Azure AD) tenant uses a domain named contoso.onmicrosoft.com. The tenant uses the P1 pricing tier.\n\n## Existing Environment\nThe network contains an Active Directory forest named contoso.com. All domain controllers are configured as DNS servers and host the contoso.com DNS zone.\nContoso has finance, human resources, sales, research, and information technology departments. Each department has an organizational unit (OU) that contains all the accounts of that respective department. All the user accounts have the department attribute set to their respective department. New users are added frequently.\nContoso.com contains a user named User1.\nAll the offices connect by using private links.\nContoso has data centers in the Montreal and Seattle offices. Each data center has a firewall that can be configured as a VPN device.\nAll infrastructure servers are virtualized. The virtualization environment contains the servers in the following table.\n//IMG//\nContoso uses two web applications named App1 and App2. Each instance on each web application requires 1GB of memory.\nThe Azure subscription contains the resources in the following table.\n//IMG//\nThe network security team implements several network security groups (NSGs).\n\n## Planned Changes\nContoso plans to implement the following changes:\n• Deploy Azure ExpressRoute to the Montreal office.\n• Migrate the virtual machines hosted on Server1 and Server2 to Azure.\n• Synchronize on-premises Active Directory to Azure Active Directory (Azure AD).\n• Migrate App1 and App2 to two Azure web apps named WebApp1 and WebApp2.\n\n## Technical requirements\nContoso must meet the following technical requirements:\n• Ensure that WebApp1 can adjust the number of instances automatically based on the load and can scale up to five instances.\n• Ensure that VM3 can establish outbound connections over TCP port 8080 to the applications servers in the Montreal office.\n• Ensure that routing information is exchanged automatically between Azure and the routers in the Montreal office.\n• Ensure Azure Multi-Factor Authentication (MFA) for the users in the finance department only.\n• Ensure that webapp2.azurewebsites.net can be accessed by using the name app2.contoso.com\n• Connect the New York office to VNet1 over the Internet by using an encrypted connection.\n• Create a workflow to send an email message when the settings of VM4 are modified.\n• Create a custom Azure role named Role1 that is based on the Reader role.\n• Minimize costs whenever possible.",
+  "images": [
+   "https://www.examtopics.com/assets/media/exam-media/02518/n40668000005.png",
+   "https://www.examtopics.com/assets/media/exam-media/02518/n40668000002.png"
+  ]
+ },
+ {
+  "title": "Contoso Sub1",
+  "questions": [
+   44,
+   45,
+   46,
+   48,
+   52,
+   53,
+   54,
+   603,
+   604,
+   605,
+   606
+  ],
+  "partial": true,
+  "source": "Partial scenario. The full text isn’t available, so this combines the two original tables with details quoted or described in ExamTopics comments. Some requirements are missing.",
+  "text": "## Virtual machines and storage accounts (original tables)\n//IMG//\n//IMG//\n\n## Virtual networks (from comments)\n• VNET1 uses 10.0.0.0/16 and contains Subnet1 (10.0.1.0/24) and Subnet2 (10.0.2.0/24). It is peered with VNET2.\n• VNET2 is peered with VNET1 and VNET3.\n• At the start, no NSGs are associated to the network interfaces or the subnets.\n\n## Planned changes (from comments)\n• Create a blob container named container1 and a file share named share1 that will use the Cool storage tier.\n• Create a storage account named storage5 and configure storage replication for the Blob service.\n• Create an NSG named NSG1 and associate it to the network interface of VM1. Its custom inbound rules deny Remote Desktop (3389) from 10.0.2.0/24 and allow ICMP.\n• Create an NSG named NSG2 and associate it to VNET1/Subnet2. Its custom outbound rules are:\n   200: deny TCP 3389 from 10.0.0.0/16 to VirtualNetwork\n   400: allow ICMP from 10.0.2.0/24 to 10.0.1.0/24\n\n## Technical requirements (from comments)\n• Create an internal Basic Azure Load Balancer named LB1 and connect the load balancer to VNET1/Subnet1.\n• Enable User1 to create Azure policy definitions and User2 to assign Azure policies to RG1.\n• Back up the Azure file shares and virtual machines by using Azure Backup.\n• Keep the flow logs for IP traffic from VM5 for a set period. The number of days isn’t quoted.\n• Trigger an alert if VM1 or VM2 has less than 20 GB of free space on volume C.",
+  "images": [
+   "https://www.examtopics.com/assets/media/exam-media/04223/0059700001.png",
+   "https://www.examtopics.com/assets/media/exam-media/04223/0059700002.png"
+  ]
+ }
+]

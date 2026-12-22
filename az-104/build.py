@@ -50,7 +50,13 @@ for q in sorted(questions.values(), key=lambda q: q["question_id"]):
         "url": q["url"],
     })
 
-data = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
-data = data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-(HERE / "data.js").write_text(f"window.QUESTIONS={data};\n", encoding="utf-8")
+
+def js(value):
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
+# Case-study scenarios are missing from the source files, so they are kept by hand in cases.json.
+cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+(HERE / "data.js").write_text(f"window.QUESTIONS={js(out)};\nwindow.CASES={js(cases)};\n", encoding="utf-8")
 print(f"wrote {len(out)} questions")

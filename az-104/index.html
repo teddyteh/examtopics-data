@@ -44,6 +44,13 @@ main{overflow:auto;padding:28px max(16px,3vw) 60px}
 .meta button{margin-left:auto}
 .text{white-space:pre-line;overflow-wrap:anywhere}
 .note{background:var(--zone);border-radius:6px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+.case{background:var(--zone);border-radius:6px;margin:0 0 20px}
+.case summary{cursor:pointer;font-weight:600;padding:12px 14px}
+.case>div{max-height:45vh;overflow:auto;padding:0 14px 14px;font-size:15px;border-top:1px solid var(--line)}
+.case p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.case p:empty{display:none}
+.case h3{font-size:16px;margin:18px 0 6px}
+.case .src{color:var(--soft);font-size:14px;margin-top:12px}
 figure{margin:14px 0}
 img{max-width:100%;height:auto;background:#fff;border-radius:4px;display:block}
 fieldset{border:0;margin:20px 0;padding:0;display:grid;gap:8px}
@@ -110,7 +117,8 @@ const Q = window.QUESTIONS || [];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId = new Map(Q.map(q => [q.id, q]));
-const CASE = 7; // Topics 7 and up are case studies whose scenario text is not in the source data.
+const CASE = 7; // Topics 7 and up are case studies.
+const cases = new Map((window.CASES || []).flatMap(c => c.questions.map(n => [n, c]))); // question number -> scenario
 const TOPICS = {1:'Mixed', 2:'Identity and governance', 3:'Storage', 4:'Compute', 5:'Networking', 6:'Monitoring and backup', 7:'Case studies'};
 const group = q => Math.min(q.topic, CASE);
 const isMC = q => Object.keys(q.choices).length > 0;
@@ -138,6 +146,13 @@ function body(q) {
   let i = 0;
   return `<div class="text">${esc(q.text.replace(PREFIX, '')).split('//IMG//').map(s => s.trim()).join('\u0000')
     .replace(/\u0000/g, () => picture(q.images[i++], 'Question exhibit'))}</div>`;
+}
+function scenario(q) {
+  const c = cases.get(q.n);
+  if (!c) return q.topic >= CASE ? '<p class="note">The scenario for this case study isn’t available.</p>' : '';
+  let i = 0;
+  const html = c.text.split('\n').map(l => l === '//IMG//' ? picture(c.images[i++], 'Case study table') : l.startsWith('## ') ? `<h3>${esc(l.slice(3))}</h3>` : `<p>${esc(l)}</p>`).join('');
+  return `<details class="case" open><summary>Case study: ${esc(c.title)}${c.partial ? ' (partial)' : ''}</summary><div tabindex="0" role="region" aria-label="Case study scenario"><p class="src">${esc(c.source)}</p>${html}</div></details>`;
 }
 function choices(q, picked, reveal) {
   const many = q.answer.length > 1;
@@ -217,8 +232,7 @@ function answer(q) {
 function card() {
   const q = current, i = shown.indexOf(q);
   $('card').innerHTML = `<div class="meta"><strong>Question ${q.n}</strong><span>${TOPICS[group(q)]}</span><span>${kind(q)}</span><button data-act="save" aria-pressed="${!!saved[q.id]}">${saved[q.id] ? '★ Saved' : '☆ Save'}</button></div>
-   ${q.topic >= CASE ? '<p class="note">This question belongs to a case study. The scenario text isn’t in the source data, so you may need the ExamTopics page to answer it.</p>' : ''}
-   ${body(q)}${isMC(q) ? choices(q, picks, revealed) : ''}
+   ${scenario(q)}${body(q)}${isMC(q) ? choices(q, picks, revealed) : ''}
    <div class="row">${revealed ? '' : isMC(q) ? '<button class="main" data-act="check" disabled>Check answer</button><button data-act="show">Show answer</button>' : '<button class="main" data-act="show">Show answer</button>'}
    <button class="push" data-act="prev"${i > 0 ? '' : ' disabled'}>Previous</button><button data-act="next"${i < shown.length - 1 ? '' : ' disabled'}>Next</button></div>
    ${revealed ? answer(q) : ''}`;
@@ -264,7 +278,7 @@ function store() { save('az104.quiz', quiz); }
 function drawQuiz() {
   const el = $('quizBody');
   if (!quiz) {
-    el.innerHTML = `<h2>New quiz</h2><p>Random multiple-choice questions, marked at the end. Hotspot, drag-and-drop and case-study questions are left out because they can’t be marked automatically or are missing their scenario.</p>
+    el.innerHTML = `<h2>New quiz</h2><p>Random multiple-choice questions, marked at the end. Hotspot, drag-and-drop and case-study questions are left out because they can’t be marked automatically or need a long scenario.</p>
      <div class="opts"><label>Questions<select id="qn"><option>10</option><option>25</option><option selected>50</option></select></label>
      <label>Topic<select id="qt"><option value="0">All topics</option>${[1,2,3,4,5,6].map(t => `<option value="${t}">${TOPICS[t]} (${pool(t).length})</option>`).join('')}</select></label>
      <button class="main" data-q="start">Start quiz</button></div>`;

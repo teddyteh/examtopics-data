@@ -26,6 +26,8 @@ Open `az-104/index.html` in a browser. It needs no server or install. You can se
 
 After updating the `Microsoft/AZ-104_*.json` files, rebuild its data with `python3 az-104/build.py`.
 
+The source files don't include the case-study scenarios, so those are kept in `az-104/cases.json`. Two come from the AZ-100 version of the same case studies. The third is partial: its original tables plus details from comments.
+
 The `gh-pages` branch holds an encrypted copy that asks for a password. To rebuild it, run `PAGE_PASSWORD='...' node az-104/encrypt.mjs <output-dir>` and commit the output to that branch. The password isn't stored in this repo. It protects only the hosted page: the question data on the other branches is as visible as the repo itself.
 
 ## 🛠 Parsing Tool
