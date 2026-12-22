@@ -47,8 +47,6 @@ main{overflow:auto;padding:28px max(16px,3vw) 60px}
 .case{background:var(--zone);border-radius:6px;margin:0 0 20px}
 .case summary{cursor:pointer;font-weight:600;padding:12px 14px}
 .case>div{padding:0 14px 14px;font-size:15px;border-top:1px solid var(--line)}
-.case .long{max-height:40vh;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:12px}
-.case .long.all{max-height:none}
 .case .rest{margin-top:14px;border-top:1px solid var(--line)}
 .case .rest summary{padding:12px 0 0;color:var(--link)}
 .scroll{overflow-x:auto}
@@ -158,10 +156,11 @@ function scenario(q) {
   const c = cases.get(q.n);
   if (!c) return q.topic >= CASE ? '<p class="note">The scenario for this case study isn’t available.</p>' : '';
   let i = 0;
+  const facts = c.facts?.[q.n];
   // cases.json format: "## " starts a section, "| a | b |" is a table row (first one is the header), //IMG// is the next image.
   const sections = c.text.split(/^## /m).slice(1).map(part => {
     const [title, ...lines] = part.trim().split('\n');
-    let html = '', rows = [];
+    let html = '', rows = [], key = '', keep = false;
     const flush = () => {
       if (rows.length) html += `<div class="scroll"><table>${rows.map((r, n) => `<tr>${r.map(v => n ? `<td>${esc(v)}</td>` : `<th scope="col">${esc(v)}</th>`).join('')}</tr>`).join('')}</table></div>`;
       rows = [];
@@ -169,15 +168,18 @@ function scenario(q) {
     for (const l of lines) {
       if (l.startsWith('| ')) { rows.push(l.slice(2, -2).split(' | ')); continue; }
       flush();
-      html += l === '//IMG//' ? picture(c.images[i++], title) : l ? `<p>${esc(l)}</p>` : '';
+      const img = l === '//IMG//', part = img ? picture(c.images[i++], title) : l ? `<p>${esc(l)}</p>` : '';
+      html += part;
+      if (!img) keep = !!facts?.some(f => l.includes(f)); // a table follows the line that introduces it
+      if (keep) key += part;
     }
     flush();
-    return {title, html: `<h3>${esc(title)}</h3>${html}`};
+    return {title, html: `<h3>${esc(title)}</h3>${html}`, key: key && `<h3>${esc(title)}</h3>${key}`};
   });
   const focus = c.focus?.[q.n], pick = f => sections.filter(f).map(s => s.html).join('');
   const inner = focus
     ? `${pick(s => focus.includes(s.title))}<details class="rest"><summary>Show the rest of the scenario</summary>${pick(s => !focus.includes(s.title))}</details>`
-    : `<div class="long" tabindex="0" role="region" aria-label="Case study scenario">${pick(() => true)}</div><button data-act="expand">Show full scenario</button>`;
+    : `${sections.map(s => s.key).join('')}<details class="rest"><summary>Show the full scenario</summary>${pick(() => true)}</details>`;
   return `<details class="case" open><summary>Case study: ${esc(c.title)}${c.partial ? ' (partial)' : ''}</summary><div><p class="src">${esc(c.source)}</p>${inner}</div></details>`;
 }
 function choices(q, picked, reveal) {
@@ -266,11 +268,6 @@ function card() {
 }
 function act(a) {
   const q = current, i = shown.indexOf(q);
-  if (a === 'expand') {
-    const all = $('card').querySelector('.long').classList.toggle('all');
-    $('card').querySelector('[data-act=expand]').textContent = all ? 'Shrink scenario' : 'Show full scenario';
-    return;
-  }
   if (a === 'prev' && i > 0) return open(shown[i - 1]);
   if (a === 'next' && i < shown.length - 1) return open(shown[i + 1]);
   if (a === 'check') { picks = readPicks($('card')); if (picks.length !== q.answer.length) return; revealed = true; record(q.id, picks === q.answer); }

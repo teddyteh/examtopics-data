@@ -13,7 +13,61 @@
   "partial": false,
   "source": "Scenario text recovered from the older AZ-100 version of this case study.",
   "text": "## Overview\nContoso, Ltd. is a manufacturing company that has offices worldwide. Contoso works with partner organizations to bring products to market.\nContoso products are manufactured by using blueprint files that the company authors and maintains.\n\n## Existing Environment\nCurrently, Contoso uses multiple types of servers for business operations, including the following:\n• File servers\n• Domain controllers\n• Microsoft SQL Server servers\nYour network contains an Active Directory forest named contoso.com. All servers and client computers are joined to Active Directory.\nYou have a public-facing application named App1. App1 is comprised of the following three tiers:\n• A SQL database\n• A web front end\n• A processing middle tier\nEach tier is comprised of five virtual machines. Users access the web front end by using HTTPS only.\n\n## Planned Changes\nContoso plans to implement the following changes to the infrastructure:\n• Move all the tiers of App1 to Azure.\n• Move the existing product blueprint files to Azure Blob storage.\n• Create a hybrid directory to support an upcoming Microsoft Office 365 migration project.\n\n## Technical Requirements\nContoso must meet the following technical requirements:\n• Move all the virtual machines for App1 to Azure.\n• Minimize the number of open ports between the App1 tiers.\n• Ensure that all the virtual machines for App1 are protected by backups.\n• Copy the blueprint files to Azure over the Internet.\n• Ensure that the blueprint files are stored in the archive storage tier.\n• Ensure that partner access to the blueprint files is secured and temporary.\n• Prevent user passwords or hashes of passwords from being stored in Azure.\n• Use unmanaged standard storage for the hard disks of the virtual machines.\n• Ensure that when users join devices to Azure Active Directory (Azure AD), the users use a mobile phone to verify their identity.\n• Minimize administrative effort whenever possible.\n\n## User Requirements\nContoso identifies the following requirements for users:\n• Ensure that only users who are part of a group named Pilot can join devices to Azure AD.\n• Designate a new user named Admin1 as the service administrator of the Azure subscription.\n• Admin1 must receive email alerts regarding service outages.\n• Ensure that a new user named User3 can create network objects for the Azure subscription.",
-  "images": []
+  "images": [],
+  "facts": {
+   "41": [
+    "public-facing application named App1",
+    "A SQL database",
+    "A web front end",
+    "A processing middle tier",
+    "Each tier is comprised",
+    "Move all the virtual machines for App1",
+    "protected by backups"
+   ],
+   "42": [
+    "Move the existing product blueprint",
+    "Copy the blueprint files",
+    "archive storage tier",
+    "partner access",
+    "Minimize administrative effort"
+   ],
+   "43": [
+    "public-facing application named App1",
+    "A SQL database",
+    "A web front end",
+    "A processing middle tier",
+    "Move all the tiers of App1",
+    "Move the existing product blueprint",
+    "archive storage tier",
+    "partner access",
+    "unmanaged standard storage"
+   ],
+   "50": [
+    "public-facing application named App1",
+    "A SQL database",
+    "A web front end",
+    "A processing middle tier",
+    "Each tier is comprised",
+    "Move all the virtual machines for App1",
+    "Minimize the number of open ports"
+   ],
+   "51": [
+    "public-facing application named App1",
+    "A SQL database",
+    "A web front end",
+    "A processing middle tier",
+    "Each tier is comprised",
+    "Minimize the number of open ports"
+   ],
+   "601": [
+    "use a mobile phone to verify",
+    "group named Pilot"
+   ],
+   "602": [
+    "Designate a new user named Admin1",
+    "Admin1 must receive email"
+   ]
+  }
  },
  {
   "title": "Contoso consulting",
@@ -29,7 +83,29 @@
   "images": [
    "https://www.examtopics.com/assets/media/exam-media/02518/n40668000005.png",
    "https://www.examtopics.com/assets/media/exam-media/02518/n40668000002.png"
-  ]
+  ],
+  "facts": {
+   "47": [
+    "contains the resources in the following table",
+    "network security groups (NSGs)",
+    "Ensure that VM3 can establish"
+   ],
+   "49": [
+    "main office in Montreal",
+    "All the offices connect",
+    "data centers in the Montreal",
+    "Connect the New York office",
+    "Minimize costs"
+   ],
+   "55": [
+    "custom Azure role named Role1"
+   ],
+   "56": [
+    "P1 pricing tier",
+    "department attribute set",
+    "finance department only"
+   ]
+  }
  },
  {
   "title": "Contoso Sub1",
