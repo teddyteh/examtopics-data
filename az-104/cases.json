@@ -47,11 +47,62 @@
    606
   ],
   "partial": true,
-  "source": "Partial scenario. The full text isn’t available, so this combines the two original tables with details quoted or described in ExamTopics comments. Some requirements are missing.",
-  "text": "## Virtual machines and storage accounts (original tables)\n//IMG//\n//IMG//\n\n## Virtual networks (from comments)\n• VNET1 uses 10.0.0.0/16 and contains Subnet1 (10.0.1.0/24) and Subnet2 (10.0.2.0/24). It is peered with VNET2.\n• VNET2 is peered with VNET1 and VNET3.\n• At the start, no NSGs are associated to the network interfaces or the subnets.\n\n## Planned changes (from comments)\n• Create a blob container named container1 and a file share named share1 that will use the Cool storage tier.\n• Create a storage account named storage5 and configure storage replication for the Blob service.\n• Create an NSG named NSG1 and associate it to the network interface of VM1. Its custom inbound rules deny Remote Desktop (3389) from 10.0.2.0/24 and allow ICMP.\n• Create an NSG named NSG2 and associate it to VNET1/Subnet2. Its custom outbound rules are:\n   200: deny TCP 3389 from 10.0.0.0/16 to VirtualNetwork\n   400: allow ICMP from 10.0.2.0/24 to 10.0.1.0/24\n\n## Technical requirements (from comments)\n• Create an internal Basic Azure Load Balancer named LB1 and connect the load balancer to VNET1/Subnet1.\n• Enable User1 to create Azure policy definitions and User2 to assign Azure policies to RG1.\n• Back up the Azure file shares and virtual machines by using Azure Backup.\n• Keep the flow logs for IP traffic from VM5 for a set period. The number of days isn’t quoted.\n• Trigger an alert if VM1 or VM2 has less than 20 GB of free space on volume C.",
+  "source": "Partial scenario. The full text isn’t available. The virtual machine and storage account tables are the originals; everything else was put together from ExamTopics comments, so some details are missing.",
+  "text": "## Virtual machines\n//IMG//\n\n## Storage accounts\n//IMG//\n\n## Virtual networks\n| Name | Address space and subnets | Peered with |\n| VNET1 | 10.0.0.0/16: Subnet1 (10.0.1.0/24), Subnet2 (10.0.2.0/24) | VNET2 |\n| VNET2 | Subnet1 (contains 172.16.1.4) | VNET1, VNET3 |\n| VNET3 | Subnet1 (contains 192.168.1.4) | VNET2 |\n| VNET4 | Subnet1 (contains 10.0.22.4) | Not quoted |\n\n## Planned change: NSG1, inbound rules\nAssociated to the network interface of VM1. No NSGs exist before the planned changes.\n| Priority | Port | Protocol | Source | Destination | Action |\n| 500 | 3389 | TCP | 10.0.2.0/24 | Not quoted | Deny |\n| Not quoted | Any | ICMP | Not quoted | Not quoted | Allow |\n\n## Planned change: NSG2, outbound rules\nAssociated to VNET1/Subnet2, which contains VM2.\n| Priority | Port | Protocol | Source | Destination | Action |\n| 200 | 3389 | TCP | 10.0.0.0/16 | VirtualNetwork | Deny |\n| 400 | Any | ICMP | 10.0.2.0/24 | 10.0.1.0/24 | Allow |\n\n## Planned change: storage\n• Create a blob container named container1 and a file share named share1 that will use the Cool storage tier.\n• Create a storage account named storage5 and configure storage replication for the Blob service.\n\n## Requirement: load balancer\nCreate an internal Basic Azure Load Balancer named LB1 and connect the load balancer to VNET1/Subnet1.\n\n## Requirement: Azure Policy\nEnable User1 to create Azure policy definitions and User2 to assign Azure policies to RG1.\n\n## Requirement: backup\nBack up the Azure file shares and virtual machines by using Azure Backup.\n\n## Requirement: flow logs\nKeep the flow logs for IP traffic from VM5 for a set period. The number of days isn’t quoted.\n\n## Requirement: alerts\nTrigger an alert if VM1 or VM2 has less than 20 GB of free space on volume C.",
   "images": [
-   "https://www.examtopics.com/assets/media/exam-media/04223/0059700001.png",
-   "https://www.examtopics.com/assets/media/exam-media/04223/0059700002.png"
-  ]
+   "https://www.examtopics.com/assets/media/exam-media/04223/0059700002.png",
+   "https://www.examtopics.com/assets/media/exam-media/04223/0059700001.png"
+  ],
+  "focus": {
+   "44": [
+    "Storage accounts",
+    "Planned change: storage"
+   ],
+   "45": [
+    "Storage accounts",
+    "Planned change: storage"
+   ],
+   "46": [
+    "Requirement: flow logs",
+    "Virtual machines",
+    "Storage accounts"
+   ],
+   "48": [
+    "Virtual machines",
+    "Virtual networks"
+   ],
+   "52": [
+    "Virtual machines",
+    "Virtual networks",
+    "Planned change: NSG1, inbound rules",
+    "Planned change: NSG2, outbound rules"
+   ],
+   "53": [
+    "Requirement: load balancer",
+    "Virtual machines"
+   ],
+   "54": [
+    "Virtual machines",
+    "Virtual networks"
+   ],
+   "603": [
+    "Requirement: backup",
+    "Virtual machines",
+    "Storage accounts"
+   ],
+   "604": [
+    "Requirement: alerts",
+    "Virtual machines"
+   ],
+   "605": [
+    "Requirement: Azure Policy"
+   ],
+   "606": [
+    "Storage accounts"
+   ]
+  },
+  "notes": {
+   "52": "The listed answer (No, Yes, No) is probably wrong on the first statement. Yes, Yes, No fits the rules better, and it’s also what the most upvoted comment says.\n• VM1 to VM2 by Remote Desktop: Yes. NSG1 has only inbound rules, so it doesn’t stop VM1 connecting out. NSG2 has only outbound rules, so VM2 accepts the connection under the default rule that allows virtual network traffic. NSGs are stateful, so VM2’s replies are allowed too.\n• VM2 pings VM3: Yes. No custom rule blocks it, and the default rules allow traffic between peered networks. This ignores Windows Firewall, which blocks ping by default.\n• VM2 to VM3 by Remote Desktop: No. NSG2 rule 200 blocks it, because VirtualNetwork includes peered networks."
+  }
  }
 ]

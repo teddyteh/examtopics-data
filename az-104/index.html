@@ -46,7 +46,14 @@ main{overflow:auto;padding:28px max(16px,3vw) 60px}
 .note{background:var(--zone);border-radius:6px;padding:12px 14px;font-size:15px;margin:0 0 16px}
 .case{background:var(--zone);border-radius:6px;margin:0 0 20px}
 .case summary{cursor:pointer;font-weight:600;padding:12px 14px}
-.case>div{max-height:45vh;overflow:auto;padding:0 14px 14px;font-size:15px;border-top:1px solid var(--line)}
+.case>div{padding:0 14px 14px;font-size:15px;border-top:1px solid var(--line)}
+.case .long{max-height:40vh;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:12px}
+.case .long.all{max-height:none}
+.case .rest{margin-top:14px;border-top:1px solid var(--line)}
+.case .rest summary{padding:12px 0 0;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;background:var(--bg);margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 .case p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .case p:empty{display:none}
 .case h3{font-size:16px;margin:18px 0 6px}
@@ -151,8 +158,27 @@ function scenario(q) {
   const c = cases.get(q.n);
   if (!c) return q.topic >= CASE ? '<p class="note">The scenario for this case study isn’t available.</p>' : '';
   let i = 0;
-  const html = c.text.split('\n').map(l => l === '//IMG//' ? picture(c.images[i++], 'Case study table') : l.startsWith('## ') ? `<h3>${esc(l.slice(3))}</h3>` : `<p>${esc(l)}</p>`).join('');
-  return `<details class="case" open><summary>Case study: ${esc(c.title)}${c.partial ? ' (partial)' : ''}</summary><div tabindex="0" role="region" aria-label="Case study scenario"><p class="src">${esc(c.source)}</p>${html}</div></details>`;
+  // cases.json format: "## " starts a section, "| a | b |" is a table row (first one is the header), //IMG// is the next image.
+  const sections = c.text.split(/^## /m).slice(1).map(part => {
+    const [title, ...lines] = part.trim().split('\n');
+    let html = '', rows = [];
+    const flush = () => {
+      if (rows.length) html += `<div class="scroll"><table>${rows.map((r, n) => `<tr>${r.map(v => n ? `<td>${esc(v)}</td>` : `<th scope="col">${esc(v)}</th>`).join('')}</tr>`).join('')}</table></div>`;
+      rows = [];
+    };
+    for (const l of lines) {
+      if (l.startsWith('| ')) { rows.push(l.slice(2, -2).split(' | ')); continue; }
+      flush();
+      html += l === '//IMG//' ? picture(c.images[i++], title) : l ? `<p>${esc(l)}</p>` : '';
+    }
+    flush();
+    return {title, html: `<h3>${esc(title)}</h3>${html}`};
+  });
+  const focus = c.focus?.[q.n], pick = f => sections.filter(f).map(s => s.html).join('');
+  const inner = focus
+    ? `${pick(s => focus.includes(s.title))}<details class="rest"><summary>Show the rest of the scenario</summary>${pick(s => !focus.includes(s.title))}</details>`
+    : `<div class="long" tabindex="0" role="region" aria-label="Case study scenario">${pick(() => true)}</div><button data-act="expand">Show full scenario</button>`;
+  return `<details class="case" open><summary>Case study: ${esc(c.title)}${c.partial ? ' (partial)' : ''}</summary><div><p class="src">${esc(c.source)}</p>${inner}</div></details>`;
 }
 function choices(q, picked, reveal) {
   const many = q.answer.length > 1;
@@ -221,6 +247,7 @@ function answer(q) {
    ${isMC(q) ? (picks ? `<p class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : 'Not quite'}: the answer is ${q.answer}</p>` : `<p class="verdict">The answer is ${q.answer}</p>`)
      : `<p class="verdict">Answer</p>${q.answerImages.map(u => picture(u, 'Answer')).join('')}
         <div class="row"><button data-act="right"${right === 1 ? ' class="main"' : ''}>I got it right</button><button data-act="wrong"${right === 0 ? ' class="main"' : ''}>I got it wrong</button></div>`}
+   ${cases.get(q.n)?.notes?.[q.n] ? `<div class="note"><b>Check this answer</b><div class="text">${esc(cases.get(q.n).notes[q.n])}</div></div>` : ''}
    ${q.votes.length ? `<h3>Community votes</h3>${q.votes.map(v => {
      const m = v.match(/^([A-Z]*)\s*\(?(\d+)%/);
      return m ? `<div class="bar"><span>${m[1] || 'Other'}, ${m[2]}%</span><i style="width:${+m[2]}%"></i></div>` : '';
@@ -239,6 +266,11 @@ function card() {
 }
 function act(a) {
   const q = current, i = shown.indexOf(q);
+  if (a === 'expand') {
+    const all = $('card').querySelector('.long').classList.toggle('all');
+    $('card').querySelector('[data-act=expand]').textContent = all ? 'Shrink scenario' : 'Show full scenario';
+    return;
+  }
   if (a === 'prev' && i > 0) return open(shown[i - 1]);
   if (a === 'next' && i < shown.length - 1) return open(shown[i + 1]);
   if (a === 'check') { picks = readPicks($('card')); if (picks.length !== q.answer.length) return; revealed = true; record(q.id, picks === q.answer); }
