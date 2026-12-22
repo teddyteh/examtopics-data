@@ -6,7 +6,7 @@ This repository hosts **easily accessible cached data** from the [ExamTopics](ht
 
 - A structured JSON cache of ExamTopics exam questions.
 - Automatically fetched and kept up to date.
-- No HTML scraping or UI – just raw, structured data for programmatic use.
+- No HTML scraping – just raw, structured data for programmatic use.
 
 ## Format
 
@@ -18,7 +18,13 @@ This repository hosts **easily accessible cached data** from the [ExamTopics](ht
   - Explanations
   - Metadata like question ID, votes, tags (if available)
 
-> Note: This repo currently only provides **raw JSON**. There is **no frontend** or web interface.
+> Note: This repo provides **raw JSON**. The one web interface is a practice page for AZ-104, described below.
+
+## AZ-104 practice page
+
+Open `az-104/index.html` in a browser. It needs no server or install. You can search and filter questions, check answers, and take a marked quiz. Progress is kept in your browser.
+
+After updating the `Microsoft/AZ-104_*.json` files, rebuild its data with `python3 az-104/build.py`.
 
 ## 🛠 Parsing Tool
 
