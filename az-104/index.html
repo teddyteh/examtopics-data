@@ -78,12 +78,15 @@ section h3{font-size:17px;margin:26px 0 8px}
 .opts{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:20px 0}
 .opts label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .score{font-size:52px;font-weight:700;line-height:1.1;margin:8px 0}
-.review{padding:0;list-style:none}
-.review button{width:100%;text-align:left;font-weight:400;padding:10px 14px;margin-bottom:8px}
 .dots{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:20px}
 .dots button{min-height:34px;width:38px;padding:0;font-size:13px}
+.dots .good{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.dots .bad{background:var(--nobg);border-color:var(--no);color:var(--no)}
 .dots .done{background:var(--zone);border-color:var(--link)}
-.dots [aria-current=true]{background:var(--brand);color:#fff}
+.dots [aria-current=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+#review{border-top:1px solid var(--line);margin-top:28px;padding-top:24px;scroll-margin-top:8px}
+#review h2{margin-bottom:12px}
+.row button[aria-pressed=true]{background:var(--zone);border-color:var(--link)}
 @media(max-width:800px){
  #study{display:block;height:auto}
  #browse{display:block}
@@ -182,15 +185,15 @@ function scenario(q) {
     : `${sections.map(s => s.key).join('')}<details class="rest"><summary>Show the full scenario</summary>${pick(() => true)}</details>`;
   return `<details class="case" open><summary>Case study: ${esc(c.title)}${c.partial ? ' (partial)' : ''}</summary><div><p class="src">${esc(c.source)}</p>${inner}</div></details>`;
 }
-function choices(q, picked, reveal) {
+function choices(q, picked, reveal, name = 'pick') {
   const many = q.answer.length > 1;
   return `<fieldset><legend>${many ? `Choose ${q.answer.length}` : 'Choose one'}</legend>${Object.entries(q.choices).map(([k, t]) => {
     const on = picked.includes(k), right = q.answer.includes(k);
     const cls = reveal ? right ? ' right' : on ? ' wrong' : '' : '';
-    return `<label class="c${cls}"><input type="${many ? 'checkbox' : 'radio'}" name="pick" value="${k}"${on ? ' checked' : ''}${reveal ? ' disabled' : ''}><b>${k}</b><span>${esc(t.trim())}${reveal && right ? ' <b class="ok">(correct)</b>' : ''}</span></label>`;
+    return `<label class="c${cls}"><input type="${many ? 'checkbox' : 'radio'}" name="${name}" value="${k}"${on ? ' checked' : ''}${reveal ? ' disabled' : ''}><b>${k}</b><span>${esc(t.trim())}${reveal && right ? ' <b class="ok">(correct)</b>' : ''}</span></label>`;
   }).join('')}</fieldset>`;
 }
-const readPicks = root => [...root.querySelectorAll('[name=pick]:checked')].map(e => e.value).sort().join('');
+const readPicks = root => [...root.querySelectorAll('[name$=pick]:checked')].map(e => e.value).sort().join('');
 const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 document.addEventListener('error', e => {
   if (e.target.tagName !== 'IMG') return;
@@ -249,14 +252,17 @@ function answer(q) {
    ${isMC(q) ? (picks ? `<p class="verdict ${right ? 'ok' : 'no'}">${right ? 'Correct' : 'Not quite'}: the answer is ${q.answer}</p>` : `<p class="verdict">The answer is ${q.answer}</p>`)
      : `<p class="verdict">Answer</p>${q.answerImages.map(u => picture(u, 'Answer')).join('')}
         <div class="row"><button data-act="right"${right === 1 ? ' class="main"' : ''}>I got it right</button><button data-act="wrong"${right === 0 ? ' class="main"' : ''}>I got it wrong</button></div>`}
-   ${cases.get(q.n)?.notes?.[q.n] ? `<div class="note"><b>Check this answer</b><div class="text">${esc(cases.get(q.n).notes[q.n])}</div></div>` : ''}
+   ${details(q)}</section>`;
+}
+function details(q) {
+  return `${cases.get(q.n)?.notes?.[q.n] ? `<div class="note"><b>Check this answer</b><div class="text">${esc(cases.get(q.n).notes[q.n])}</div></div>` : ''}
    ${q.votes.length ? `<h3>Community votes</h3>${q.votes.map(v => {
      const m = v.match(/^([A-Z]*)\s*\(?(\d+)%/);
      return m ? `<div class="bar"><span>${m[1] || 'Other'}, ${m[2]}%</span><i style="width:${+m[2]}%"></i></div>` : '';
    }).join('')}` : ''}
    ${q.why ? `<h3>Explanation</h3><div class="text">${linkify(q.why)}</div>` : ''}
    ${q.comments.length ? `<h3>Top comments</h3>${q.comments.map(c => `<div class="comment"><small>${c.v} upvote${c.v === 1 ? '' : 's'}</small><div class="text">${linkify(c.t)}</div></div>`).join('')}` : ''}
-   <p><a href="${esc(q.url)}" target="_blank" rel="noopener">Full discussion on ExamTopics</a></p></section>`;
+   <p><a href="${esc(q.url)}" target="_blank" rel="noopener">Full discussion on ExamTopics</a></p>`;
 }
 function card() {
   const q = current, i = shown.indexOf(q);
@@ -319,41 +325,62 @@ function drawQuiz() {
     const mins = Math.max(1, Math.round((quiz.done - quiz.start) / 60000));
     el.innerHTML = `<h2>Quiz result</h2><p class="score">${Math.round(100 * good / qs.length)}%</p><p>${good} of ${qs.length} right in ${mins} minute${mins === 1 ? '' : 's'}.</p>
      ${[1,2,3,4,5,6].map(t => { const s = qs.filter(q => q.topic === t); if (!s.length) return ''; const g = s.filter(right).length; return `<div class="bar" style="grid-template-columns:210px 1fr"><span>${TOPICS[t]}, ${g}/${s.length}</span><i style="width:${100 * g / s.length}%"></i></div>`; }).join('')}
-     <div class="row"><button class="main" data-q="new">New quiz</button></div>
-     ${bad.length ? `<h3>Review what you missed</h3><ul class="review">${bad.map(q => `<li><button data-review="${esc(q.id)}"><b>${q.n}</b> ${esc(preview(q, 160))}<br><small>You chose ${quiz.picks[q.id] || 'nothing'}, the answer is ${q.answer}</small></button></li>`).join('')}</ul>` : ''}`;
+     <div class="row"><button class="main" data-q="new">New quiz</button></div>${review(qs, bad)}`;
     return;
   }
-  const q = qs[quiz.i], left = qs.filter(x => !quiz.picks[x.id]).length;
-  el.innerHTML = `<div class="dots">${qs.map((x, i) => `<button data-go="${i}" aria-label="Question ${i + 1}" aria-current="${i === quiz.i}" class="${quiz.picks[x.id] ? 'done' : ''}">${i + 1}</button>`).join('')}</div>
+  const q = qs[quiz.i], seen = !!quiz.shown?.[q.id];
+  el.innerHTML = `<div class="dots">${qs.map((x, i) => `<button data-go="${i}" aria-label="Question ${i + 1}" aria-current="${i === quiz.i}" class="${quiz.shown?.[x.id] ? mark(x) : quiz.picks[x.id] ? 'done' : ''}">${i + 1}</button>`).join('')}</div>
    <div class="meta"><strong>${quiz.i + 1} of ${qs.length}</strong><span>${TOPICS[q.topic]}</span></div>
-   ${body(q)}${choices(q, quiz.picks[q.id] || '', false)}
-   <div class="row"><button data-q="prev"${quiz.i ? '' : ' disabled'}>Previous</button><button class="main" data-q="next"${quiz.i < qs.length - 1 ? '' : ' disabled'}>Next</button><button class="push" data-q="finish">Finish${left ? ` (${left} unanswered)` : ''}</button></div>`;
+   ${body(q)}${choices(q, quiz.picks[q.id] || '', seen, 'quizpick')}
+   <div class="row">${seen ? '' : '<button data-q="show">Show answer</button>'}<button class="push" data-q="prev"${quiz.i ? '' : ' disabled'}>Previous</button><button class="main" data-q="next"${quiz.i < qs.length - 1 ? '' : ' disabled'}>Next</button><button data-q="finish">${finishText()}</button></div>
+   ${seen ? `<section aria-live="polite">${verdict(q)}${details(q)}</section>` : ''}`;
+}
+const mark = q => right(q) ? 'good' : 'bad';
+const unanswered = () => quiz.ids.filter(id => !quiz.picks[id] && !quiz.shown?.[id]).length;
+const finishText = () => unanswered() ? `Finish (${unanswered()} unanswered)` : 'Finish';
+function verdict(q) {
+  const p = quiz.picks[q.id];
+  return `<p class="verdict ${right(q) ? 'ok' : 'no'}">${right(q) ? `Correct: the answer is ${q.answer}` : p ? `You chose ${p}, the answer is ${q.answer}` : `Not answered: the answer is ${q.answer}`}</p>`;
+}
+const reviewed = () => quiz.ids.map((_, i) => i).filter(i => !quiz.missed || !right(byId.get(quiz.ids[i])));
+function review(qs, bad) {
+  const at = reviewed(), k = at.indexOf(quiz.i), q = qs[quiz.i];
+  const nav = `<div class="row"><button data-q="back"${k > 0 ? '' : ' disabled'}>Previous</button><button class="main" data-q="forward"${k < at.length - 1 ? '' : ' disabled'}>Next</button><button class="push" data-q="study">Open in Study</button></div>`;
+  return `<div id="review"><h2>Review answers</h2>
+   <div class="row"><button data-q="all" aria-pressed="${!quiz.missed}">All (${qs.length})</button><button data-q="missed" aria-pressed="${!!quiz.missed}"${bad.length ? '' : ' disabled'}>Missed (${bad.length})</button></div>
+   <div class="dots">${at.map(i => `<button data-go="${i}" aria-label="Question ${i + 1}, ${right(qs[i]) ? 'right' : 'wrong'}" aria-current="${i === quiz.i}" class="${mark(qs[i])}">${i + 1}</button>`).join('')}</div>
+   <div class="meta"><strong>${quiz.i + 1} of ${qs.length}</strong><span>${TOPICS[q.topic]}</span><span>Question ${q.n}</span></div>
+   ${body(q)}${choices(q, quiz.picks[q.id] || '', true, 'quizpick')}${verdict(q)}${nav}${details(q)}</div>`;
 }
 $('quizBody').addEventListener('change', e => {
-  if (e.target.name !== 'pick') return;
+  if (e.target.name !== 'quizpick') return;
   const id = quiz.ids[quiz.i], p = readPicks($('quizBody'));
   if (p) quiz.picks[id] = p; else delete quiz.picks[id];
   store();
-  const left = quiz.ids.filter(x => !quiz.picks[x]).length;
-  $('quizBody').querySelector('[data-q=finish]').textContent = left ? `Finish (${left} unanswered)` : 'Finish';
+  $('quizBody').querySelector('[data-q=finish]').textContent = finishText();
   $('quizBody').querySelector(`[data-go="${quiz.i}"]`).classList.toggle('done', !!p);
 });
 $('quizBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const a = b.dataset.q;
-  if (b.dataset.review) { tab('study'); reset(); return open(byId.get(b.dataset.review)); }
+  if (a === 'study') { tab('study'); reset(); return open(byId.get(quiz.ids[quiz.i])); }
   if (b.dataset.go) quiz.i = +b.dataset.go;
   if (a === 'start') quiz = {ids: shuffle(pool(+$('qt').value)).slice(0, +$('qn').value).map(q => q.id), i: 0, picks: {}, start: Date.now()};
   if (a === 'prev') quiz.i--;
   if (a === 'next') quiz.i++;
+  if (a === 'show') (quiz.shown ??= {})[quiz.ids[quiz.i]] = 1; // locks the choice made so far
+  if (a === 'all' || a === 'missed') { quiz.missed = a === 'missed'; if (!reviewed().includes(quiz.i)) quiz.i = reviewed()[0]; }
+  if (a === 'back' || a === 'forward') { const at = reviewed(); quiz.i = at[at.indexOf(quiz.i) + (a === 'back' ? -1 : 1)]; }
   if (a === 'finish') {
-    const left = quiz.ids.filter(x => !quiz.picks[x]).length;
+    const left = unanswered();
     if (left && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Finish with ${left} unanswered?`; return; }
-    quiz.done = Date.now();
+    quiz.done = Date.now(); quiz.i = 0;
     for (const id of quiz.ids) if (quiz.picks[id]) record(id, right(byId.get(id)));
   }
   if (a === 'new') quiz = null;
-  store(); drawQuiz(); scrollTo(0, 0);
+  store(); drawQuiz();
+  if (a === 'show') return;
+  if (quiz?.done && a !== 'finish') $('review').scrollIntoView(); else scrollTo(0, 0);
 });
 
 /* ---------- start ---------- */
